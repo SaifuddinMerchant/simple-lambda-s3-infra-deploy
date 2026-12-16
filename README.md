@@ -6,6 +6,8 @@ This standalone Git project deploys one Java 21 function named `simple-lambda` i
 
 Install Git, AWS CLI v2, and Node.js 22 with npm. Configure an AWS profile with deployment and S3 permissions including ListBuckets. Choose an account and region where the sample resource names are free. Run PowerShell in the extracted folder containing deploy.ps1.
 
+Configure an active CloudTrail trail covering the deployment region to log S3 object write data events for `arn:aws:s3:::simple-lambda-source-<account>-<region>/releases/source.zip`. The trail is managed separately and may incur charges.
+
 If importing the sample into a fresh folder, create the first commit once. Skip this block for an existing committed project.
 
 ```powershell
@@ -43,7 +45,7 @@ powershell.exe -ExecutionPolicy Bypass -File .\deploy.ps1
 
 For another region, supply the same -Region value to both commands. Only the committed infra and simple-lambda directories are archived. Git ignores untracked files, including new files excluded by .gitignore. Already tracked files are included. The local script runs from the working directory. No Git remote is required.
 
-Restrict bucket writes to trusted deployers because the archive controls the pipeline itself. CodePipeline polls the versioned object. CodeBuild compiles the Java class, creates a dependency-free JAR, installs locked CDK packages and synthesizes the stacks. The pipeline updates itself before deploying Dev. Upload success does not imply deployment success.
+Restrict bucket writes to trusted deployers because the archive controls the pipeline itself. CloudTrail sends source object write events to EventBridge, which starts CodePipeline. CodeBuild compiles the Java class, creates a dependency-free JAR, installs locked CDK packages and synthesizes the stacks. The pipeline updates itself before deploying Dev. Upload success does not imply deployment success; check the pipeline execution after each upload.
 
 ## Verify after Dev succeeds
 

@@ -11,7 +11,7 @@ const stack = new Stack(app, 'SimpleLambdaPipelineStack', { env });
 const bucket = s3.Bucket.fromBucketName(stack, 'SourceBucket',
   `simple-lambda-source-${account}-${region}`);
 const source = pipelines.CodePipelineSource.s3(bucket, 'releases/source.zip', {
-  trigger: actions.S3Trigger.POLL
+  trigger: actions.S3Trigger.EVENTS
 });
 
 const pipeline = new pipelines.CodePipeline(stack, 'Pipeline', {
