@@ -1,0 +1,10 @@
+node_modules/
+cdk.out/
+build/
+*.zip
+*.class
+*.jar
+.idea/
+.vscode/
+.env*
+*.pem
