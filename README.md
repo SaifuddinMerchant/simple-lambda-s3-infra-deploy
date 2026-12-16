@@ -6,7 +6,14 @@ This standalone Git project deploys one Java 21 function named `simple-lambda` i
 
 Install Git, AWS CLI v2, and Node.js 22 with npm. Configure an AWS profile with deployment and S3 permissions including ListBuckets. Choose an account and region where the sample resource names are free. Run PowerShell in the extracted folder containing deploy.ps1.
 
-Configure an active CloudTrail trail covering the deployment region to log S3 object write data events for `arn:aws:s3:::simple-lambda-source-<account>-<region>/releases/source.zip`. The trail is managed separately and may incur charges.
+Configure an active CloudTrail trail covering the deployment region to log S3 object data events for the source bucket:
+
+1. In the AWS console, open **CloudTrail > Trails > Create trail**. Name the trail and choose an S3 bucket for its log files.
+2. Under **Events**, select **Data events**, then switch to **Basic event selectors**.
+3. Under **Individual bucket selection**, select `simple-lambda-source-<account>-<region>` and enable both **Read** and **Write** events. If the bucket does not exist yet, enter its name and prefix manually, or configure the selector after setup creates the bucket.
+4. Create the trail and confirm that it is logging.
+
+The trail is managed separately and data events may incur charges. An existing active trail that already logs S3 object write events for the source bucket can be used instead.
 
 If importing the sample into a fresh folder, create the first commit once. Skip this block for an existing committed project.
 
