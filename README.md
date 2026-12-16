@@ -1,6 +1,6 @@
 # Simple Lambda
 
-This standalone Git project deploys one Java 21 function named `simple-lambda` in a Dev stage. The handler ignores both streams, logs `Updated Simple Lambda was invoked` and returns no payload. Invoke it manually. An S3 upload starts deployment and does not invoke the function.
+This standalone Git project deploys one Java 21 function named `simple-lambda` in a Dev stage. The handler ignores both streams, logs `Simple Lambda - Deployed va Code Pipeline and Event Bridge` and returns no payload. Invoke it manually. An S3 upload starts deployment and does not invoke the function.
 
 ## Windows setup
 
