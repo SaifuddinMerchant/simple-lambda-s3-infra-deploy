@@ -17,24 +17,17 @@ Push-Location $PSScriptRoot
 try {
     $env:AWS_REGION = $Region
     $env:AWS_DEFAULT_REGION = $Region
-    $commit = git rev-parse --verify HEAD
-    Assert-Success 'Read Git commit'
     New-Item -ItemType Directory -Path $work | Out-Null
-    git archive --format=zip "--output=$zip" $commit -- infra simple-lambda
+    git archive --format=zip "--output=$zip" HEAD -- infra simple-lambda
     Assert-Success 'Archive committed sources'
     $account = aws sts get-caller-identity --query Account --output text
     Assert-Success 'Identify AWS account'
     $bucket = "simple-lambda-source-$account-$Region"
-    Write-Host "Commit $commit -> s3://$bucket/releases/source.zip"
+    Write-Host "Uploading to s3://$bucket/releases/source.zip"
 
     if ($Setup) {
         Expand-Archive -LiteralPath $zip -DestinationPath $src
         Set-Location $src
-        New-Item -ItemType Directory -Path build/classes -Force | Out-Null
-        javac --release 21 -d build/classes simple-lambda/src/main/java/example/Handler.java
-        Assert-Success 'Compile Java'
-        jar --create --file build/simple-lambda.jar -C build/classes .
-        Assert-Success 'Package Lambda'
         Set-Location infra
         npm.cmd ci
         Assert-Success 'Install CDK dependencies'
@@ -48,10 +41,10 @@ try {
         Assert-Success 'Enable source versioning'
     }
 
-    aws s3api put-object --bucket $bucket --key releases/source.zip --body $zip --metadata "commit=$commit" --expected-bucket-owner $account
+    aws s3api put-object --bucket $bucket --key releases/source.zip --body $zip --expected-bucket-owner $account
     Assert-Success 'Upload source'
     if ($Setup) {
-        npx.cmd cdk deploy SimpleLambdaPipelineStack
+        npx.cmd cdk deploy SimpleLambdaPipelineStack -c initialSetup=true
         Assert-Success 'Create pipeline'
     }
     Write-Host 'Upload complete. Follow SimpleLambdaPipeline in AWS CodePipeline.'

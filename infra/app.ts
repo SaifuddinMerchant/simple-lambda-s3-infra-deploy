@@ -35,6 +35,7 @@ const pipeline = new pipelines.CodePipeline(stack, 'Pipeline', {
   })
 });
 
+if (!app.node.tryGetContext('initialSetup')) {
 const stage = new Stage(stack, 'Dev', { env });
 const workload = new Stack(stage, 'Application');
 new lambda.Function(workload, 'SimpleLambda', {
@@ -45,3 +46,4 @@ new lambda.Function(workload, 'SimpleLambda', {
   memorySize: 512
 });
 pipeline.addStage(stage);
+}

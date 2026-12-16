@@ -4,7 +4,7 @@ This standalone Git project deploys one Java 21 function named `simple-lambda` i
 
 ## Windows setup
 
-Install Git, AWS CLI v2, Node.js 22 with npm, and a full JDK 21 or 25 with javac and jar on PATH. Configure an AWS profile with deployment and S3 permissions including ListBuckets. Choose an account and region where the sample resource names are free. Run PowerShell in the extracted folder containing deploy.ps1.
+Install Git, AWS CLI v2, and Node.js 22 with npm. Configure an AWS profile with deployment and S3 permissions including ListBuckets. Choose an account and region where the sample resource names are free. Run PowerShell in the extracted folder containing deploy.ps1.
 
 If importing the sample into a fresh folder, create the first commit once. Skip this block for an existing committed project.
 
@@ -21,7 +21,13 @@ aws sts get-caller-identity
 .\deploy.ps1 -Setup
 ```
 
-Setup builds from the archived commit, creates or reuses the dedicated bucket simple-lambda-source-<account>-<region>, enables versioning, uploads releases/source.zip and deploys SimpleLambdaPipelineStack. Review any CDK approval prompt. The first execution creates the application stack. AWS resources and builds can incur charges.
+If the PowerShell execution policy prevents the script from running, use a bypass for this invocation:
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File .\deploy.ps1 -Setup
+```
+
+Setup creates or reuses the dedicated bucket simple-lambda-source-<account>-<region>, enables versioning, uploads releases/source.zip and deploys SimpleLambdaPipelineStack from the archived commit. Review any CDK approval prompt. The first pipeline execution builds the Java code and adds the application stage through self-mutation. AWS resources and builds can incur charges.
 
 ## Publish subsequent commits
 
@@ -29,9 +35,15 @@ Setup builds from the archived commit, creates or reuses the dedicated bucket si
 .\deploy.ps1
 ```
 
+With an execution-policy bypass for this invocation:
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File .\deploy.ps1
+```
+
 For another region, supply the same -Region value to both commands. Only the committed infra and simple-lambda directories are archived. Git ignores untracked files, including new files excluded by .gitignore. Already tracked files are included. The local script runs from the working directory. No Git remote is required.
 
-The script records the Git commit in S3 object metadata. Restrict bucket writes to trusted deployers because the archive controls the pipeline itself. CodePipeline polls the versioned object. CodeBuild compiles the Java class, creates a dependency-free JAR, installs locked CDK packages and synthesizes the stacks. The pipeline updates itself before deploying Dev. Upload success does not imply deployment success.
+Restrict bucket writes to trusted deployers because the archive controls the pipeline itself. CodePipeline polls the versioned object. CodeBuild compiles the Java class, creates a dependency-free JAR, installs locked CDK packages and synthesizes the stacks. The pipeline updates itself before deploying Dev. Upload success does not imply deployment success.
 
 ## Verify after Dev succeeds
 
