@@ -1,5 +1,6 @@
 import { App, Stack, Stage, pipelines, aws_lambda as lambda,
-  aws_codebuild as build, aws_codepipeline_actions as actions, aws_s3 as s3 } from 'aws-cdk-lib';
+  aws_codebuild as build, aws_codepipeline_actions as actions, aws_s3 as s3,
+  aws_events as events, aws_events_targets as targets } from 'aws-cdk-lib';
 import { join } from 'node:path';
 
 const app = new App();
@@ -11,7 +12,7 @@ const stack = new Stack(app, 'SimpleLambdaPipelineStack', { env });
 const bucket = s3.Bucket.fromBucketName(stack, 'SourceBucket',
   `simple-lambda-source-${account}-${region}`);
 const source = pipelines.CodePipelineSource.s3(bucket, 'releases/source.zip', {
-  trigger: actions.S3Trigger.EVENTS
+  trigger: actions.S3Trigger.NONE
 });
 
 const pipeline = new pipelines.CodePipeline(stack, 'Pipeline', {
@@ -47,3 +48,13 @@ new lambda.Function(workload, 'SimpleLambda', {
 });
 pipeline.addStage(stage);
 }
+
+pipeline.buildPipeline();
+new events.Rule(stack, 'SourceObjectCreated', {
+  eventPattern: {
+    source: ['aws.s3'],
+    detailType: ['Object Created'],
+    detail: { bucket: { name: [bucket.bucketName] }, object: { key: ['releases/source.zip'] } }
+  },
+  targets: [new targets.CodePipeline(pipeline.pipeline)]
+});

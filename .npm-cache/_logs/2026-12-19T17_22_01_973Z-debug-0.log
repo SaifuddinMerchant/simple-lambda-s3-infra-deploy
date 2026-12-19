@@ -1,0 +1,22 @@
+0 verbose cli C:\Users\saifu\AppData\Local\JetBrains\IntelliJIdea2026.2\acp-agents\.runtimes\node\24.13.0\node.exe C:\Users\saifu\AppData\Local\JetBrains\IntelliJIdea2026.2\acp-agents\.runtimes\node\24.13.0\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.6.2
+2 info using node@v24.13.0
+3 silly config load:file:C:\Users\saifu\AppData\Local\JetBrains\IntelliJIdea2026.2\acp-agents\.runtimes\node\24.13.0\node_modules\npm\npmrc
+4 warn Unknown env config "min-release-age". This will stop working in the next major version of npm.
+5 silly config load:file:C:\code-samples\simple-lambda\infra\.npmrc
+6 silly config load:file:C:\Users\saifu\AppData\Local\JetBrains\IntelliJIdea2026.2\acp-agents\.runtimes\node\24.13.0\npmrc
+7 silly config load:file:C:\Users\saifu\AppData\Local\JetBrains\IntelliJIdea2026.2\acp-agents\.runtimes\node\24.13.0\etc\npmrc
+8 verbose title npm ci
+9 verbose argv "ci" "--cache" "C:\\code-samples\\simple-lambda\\.npm-cache"
+10 verbose logfile logs-max:10 dir:C:\code-samples\simple-lambda\.npm-cache\_logs\2026-12-19T17_22_01_973Z-
+11 verbose logfile C:\code-samples\simple-lambda\.npm-cache\_logs\2026-12-19T17_22_01_973Z-debug-0.log
+12 silly logfile done cleaning log files
+13 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+14 silly idealTree buildDeps
+15 silly reify moves {}
+16 http cache aws-cdk-lib@https://registry.npmjs.org/aws-cdk-lib/-/aws-cdk-lib-2.279.0.tgz 0ms (cache hit)
+17 silly tarball no local data for aws-cdk-lib@https://registry.npmjs.org/aws-cdk-lib/-/aws-cdk-lib-2.279.0.tgz. Extracting by manifest.
+18 http cache @aws-cdk/cloud-assembly-schema@https://registry.npmjs.org/@aws-cdk/cloud-assembly-schema/-/cloud-assembly-schema-55.7.0.tgz 0ms (cache hit)
+19 silly tarball no local data for @aws-cdk/cloud-assembly-schema@https://registry.npmjs.org/@aws-cdk/cloud-assembly-schema/-/cloud-assembly-schema-55.7.0.tgz. Extracting by manifest.
+20 http fetch GET 200 https://registry.npmjs.org/npm 455ms
+21 http fetch GET 200 https://registry.npmjs.org/@aws-cdk/cloud-assembly-schema/-/cloud-assembly-schema-55.7.0.tgz 971ms (cache miss)

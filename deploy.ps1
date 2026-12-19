@@ -39,6 +39,17 @@ try {
         }
         aws s3api put-bucket-versioning --bucket $bucket --versioning-configuration Status=Enabled
         Assert-Success 'Enable source versioning'
+
+        # Keep existing Lambda, SNS, and SQS notifications when enabling EventBridge.
+        $notificationsJson = aws s3api get-bucket-notification-configuration --bucket $bucket --expected-bucket-owner $account --output json
+        Assert-Success 'Read source bucket notifications'
+        $notifications = ($notificationsJson -join "`n") | ConvertFrom-Json
+        $notifications | Add-Member -MemberType NoteProperty -Name EventBridgeConfiguration -Value ([pscustomobject]@{}) -Force
+        $notificationFile = Join-Path $work 'notifications.json'
+        $updatedNotifications = $notifications | ConvertTo-Json -Depth 20
+        [IO.File]::WriteAllText($notificationFile, $updatedNotifications, [Text.UTF8Encoding]::new($false))
+        aws s3api put-bucket-notification-configuration --bucket $bucket --expected-bucket-owner $account --notification-configuration "file://$notificationFile"
+        Assert-Success 'Enable source bucket EventBridge notifications'
     }
 
     aws s3api put-object --bucket $bucket --key releases/source.zip --body $zip --expected-bucket-owner $account

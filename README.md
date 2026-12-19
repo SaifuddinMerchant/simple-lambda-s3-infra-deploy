@@ -6,15 +6,6 @@ This standalone Git project deploys one Java 21 function named `simple-lambda` i
 
 Install Git, AWS CLI v2, and Node.js 22 with npm. Configure an AWS profile with deployment and S3 permissions including ListBuckets. Choose an account and region where the sample resource names are free. Run PowerShell in the extracted folder containing deploy.ps1.
 
-Configure an active CloudTrail trail covering the deployment region to log S3 object data events for the source bucket:
-
-1. In the AWS console, open **CloudTrail > Trails > Create trail**. Name the trail and choose an S3 bucket for its log files.
-2. Under **Events**, select **Data events**, then switch to **Basic event selectors**.
-3. Under **Individual bucket selection**, select `simple-lambda-source-<account>-<region>` and enable both **Read** and **Write** events. If the bucket does not exist yet, enter its name and prefix manually, or configure the selector after setup creates the bucket.
-4. Create the trail and confirm that it is logging.
-
-The trail is managed separately and data events may incur charges. An existing active trail that already logs S3 object write events for the source bucket can be used instead.
-
 If importing the sample into a fresh folder, create the first commit once. Skip this block for an existing committed project.
 
 ```powershell
@@ -36,7 +27,9 @@ If the PowerShell execution policy prevents the script from running, use a bypas
 powershell.exe -ExecutionPolicy Bypass -File .\deploy.ps1 -Setup
 ```
 
-Setup creates or reuses the dedicated bucket simple-lambda-source-<account>-<region>, enables versioning, uploads releases/source.zip and deploys SimpleLambdaPipelineStack from the archived commit. Review any CDK approval prompt. The first pipeline execution builds the Java code and adds the application stage through self-mutation. AWS resources and builds can incur charges.
+Setup creates or reuses the dedicated bucket simple-lambda-source-<account>-<region>, enables versioning and EventBridge notifications, uploads releases/source.zip and deploys SimpleLambdaPipelineStack from the archived commit. Existing bucket notification settings are preserved. Review any CDK approval prompt. The first pipeline execution builds the Java code and adds the application stage through self-mutation. Allow time for the EventBridge setting to take effect before publishing another commit. AWS resources and builds can incur charges.
+
+For an existing deployment, enable Amazon EventBridge on the source bucket, commit these changes, and publish them with `./deploy.ps1`. The existing CloudTrail-based trigger starts the execution that updates the pipeline and replaces the rule. After it succeeds, publish another commit to verify the direct event trigger before removing any separately configured CloudTrail data event selector. If the existing trigger is unavailable, start `SimpleLambdaPipeline` manually in the CodePipeline console after uploading.
 
 ## Publish subsequent commits
 
@@ -52,7 +45,7 @@ powershell.exe -ExecutionPolicy Bypass -File .\deploy.ps1
 
 For another region, supply the same -Region value to both commands. Only the committed infra and simple-lambda directories are archived. Git ignores untracked files, including new files excluded by .gitignore. Already tracked files are included. The local script runs from the working directory. No Git remote is required.
 
-Restrict bucket writes to trusted deployers because the archive controls the pipeline itself. CloudTrail sends source object write events to EventBridge, which starts CodePipeline. CodeBuild compiles the Java class, creates a dependency-free JAR, installs locked CDK packages and synthesizes the stacks. The pipeline updates itself before deploying Dev. Upload success does not imply deployment success; check the pipeline execution after each upload.
+Restrict bucket writes to trusted deployers because the archive controls the pipeline itself. S3 sends object creation events directly to EventBridge, which starts CodePipeline for the source archive. CodeBuild compiles the Java class, creates a dependency-free JAR, installs locked CDK packages and synthesizes the stacks. The pipeline updates itself before deploying Dev. Upload success does not imply deployment success; check the pipeline execution after each upload.
 
 ## Verify after Dev succeeds
 
