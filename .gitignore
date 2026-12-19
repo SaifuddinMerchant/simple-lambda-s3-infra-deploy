@@ -1,4 +1,5 @@
 node_modules/
+.npm-cache/
 cdk.out/
 build/
 *.zip

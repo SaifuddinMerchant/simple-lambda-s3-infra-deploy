@@ -1,0 +1,14 @@
+{
+  "name": "infra-s3-push",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "dependencies": {
+    "@types/node": "22.20.8",
+    "aws-cdk": "2.1151.0",
+    "aws-cdk-lib": "2.279.0",
+    "constructs": "10.8.1",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  },
+  "private": true
+}
